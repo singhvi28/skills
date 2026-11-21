@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "source_file": "semiconductor-memories.pdf",
+    "source_path": "/path/to/semiconductor-memories.pdf",
+    "mode_used": "auto",
+    "dpi": 300,
+    "extracted_at": "2026-09-29T18:00:00Z",
+    "time_taken_seconds": 1.29
+  },
+  "total_extracted": 2,
+  "figures": [
+    {
+      "page_number": 23,
+      "figure_number": "2-1",
+      "caption_text": "(a) SRAM wafer average access time versus L(eff). (b) L(eff) versus SRAM density logarithm.",
+      "full_caption": "Figure 2-1. (a) SRAM wafer average access time versus L(eff). (b) L(eff) versus SRAM density logarithm.",
+      "output_path": "extracted_diagrams/p023_fig_2_1_a_sram_wafer_averageaccess_time.png",
+      "width": 846,
+      "height": 1517,
+      "bbox": [
+        50.0,
+        47.0,
+        283.6,
+        415.8
+      ],
+      "type": "scanned_diagram"
+    },
+    {
+      "page_number": 28,
+      "figure_number": "2-6",
+      "caption_text": "Six-transistor CMOS SRAM cell. (a) Schematic diagram. (b) Layout.",
+      "full_caption": "Figure 2-6. Six-transistor CMOS SRAM cell. (a) Schematic diagram. (b) Layout. (From Bastiaens and Gubbels [3], 1988...)",
+      "output_path": "extracted_diagrams/p028_fig_2_6_six_transistor_cmos_sram_cell_a_sch.png",
+      "width": 1708,
+      "height": 1150,
+      "bbox": [
+        30.0,
+        47.0,
+        517.2,
+        327.3
+      ],
+      "type": "scanned_diagram"
+    }
+  ]
+}

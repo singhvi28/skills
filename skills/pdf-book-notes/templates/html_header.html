@@ -1,0 +1,396 @@
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap");
+
+  :root {
+    --text-color: #1a202c;
+    --bg-color: #ffffff;
+    --primary: #1a365d;
+    --accent: #2b6cb0;
+    --border-color: #e2e8f0;
+    --code-bg: #f7fafc;
+  }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    color: var(--text-color);
+    background-color: var(--bg-color);
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    font-size: 15px;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--primary);
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 0.8rem;
+    line-height: 1.3;
+  }
+
+  h1 { font-size: 2.1rem; border-bottom: 2.5px solid var(--accent); padding-bottom: 0.4rem; }
+  h2 { font-size: 1.5rem; border-bottom: 1.5px solid var(--border-color); padding-bottom: 0.3rem; }
+  h3 { font-size: 1.2rem; }
+
+  p { margin: 0.9rem 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.6rem 0;
+    font-size: 0.90rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border-radius: 6px;
+  }
+
+  th, td {
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+    text-align: left;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  th {
+    background-color: #ebf8ff;
+    color: #2c5282;
+    font-weight: 600;
+  }
+
+  tr:nth-child(even) td {
+    background-color: #f7fafc;
+  }
+
+  code {
+    font-family: "JetBrains Mono", "Fira Code", monospace;
+    font-size: 0.88em;
+    background-color: var(--code-bg);
+    padding: 0.15em 0.35em;
+    border-radius: 4px;
+    border: 1px solid #edf2f7;
+    color: #c53030;
+  }
+
+  pre:not(.mermaid) {
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", "Fira Code", monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  div.sourceCode, pre:not(.mermaid) {
+    background-color: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 1rem 1.15rem;
+    margin: 1.2rem 0;
+  }
+
+  div.sourceCode pre {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  pre:not(.mermaid) code, pre.sourceCode code.sourceCode, code.sourceCode > span {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+  }
+
+  /* High-contrast Dark-Mode Syntax Tokens & Responsive Math (@media screen) */
+  @media screen {
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+      padding: 0.2rem 0;
+    }
+    div.sourceCode, pre:not(.mermaid) {
+      background-color: #0f172a !important;
+      color: #e2e8f0 !important;
+      border: 1px solid #334155 !important;
+      overflow-x: auto;
+    }
+    div.sourceCode pre { background-color: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+    pre:not(.mermaid) code, pre.sourceCode code.sourceCode, code.sourceCode > span { color: #e2e8f0 !important; }
+    code.sourceCode span.al { color: #ff7b72 !important; font-weight: bold; }
+    code.sourceCode span.an { color: #79c0ff !important; font-weight: bold; font-style: italic; }
+    code.sourceCode span.at { color: #d2a8ff !important; }
+    code.sourceCode span.bn { color: #79c0ff !important; }
+    code.sourceCode span.bu { color: #79c0ff !important; }
+    code.sourceCode span.cf { color: #ff7b72 !important; font-weight: bold; }
+    code.sourceCode span.ch { color: #a5d6ff !important; }
+    code.sourceCode span.cn { color: #79c0ff !important; }
+    code.sourceCode span.co { color: #8b949e !important; font-style: italic; }
+    code.sourceCode span.cv { color: #8b949e !important; font-weight: bold; font-style: italic; }
+    code.sourceCode span.do { color: #8b949e !important; font-style: italic; }
+    code.sourceCode span.dt { color: #ffa657 !important; }
+    code.sourceCode span.dv { color: #79c0ff !important; }
+    code.sourceCode span.er { color: #ff7b72 !important; font-weight: bold; }
+    code.sourceCode span.ex { color: #d2a8ff !important; }
+    code.sourceCode span.fl { color: #79c0ff !important; }
+    code.sourceCode span.fu { color: #d2a8ff !important; }
+    code.sourceCode span.im { color: #ff7b72 !important; font-weight: bold; }
+    code.sourceCode span.in { color: #8b949e !important; font-weight: bold; font-style: italic; }
+    code.sourceCode span.kw { color: #ff7b72 !important; font-weight: bold; }
+    code.sourceCode span.op { color: #79c0ff !important; }
+    code.sourceCode span.ot { color: #e2e8f0 !important; }
+    code.sourceCode span.pp { color: #ffa657 !important; }
+    code.sourceCode span.sc { color: #a5d6ff !important; }
+    code.sourceCode span.ss { color: #a5d6ff !important; }
+    code.sourceCode span.st { color: #a5d6ff !important; }
+    code.sourceCode span.va { color: #ffa657 !important; }
+    code.sourceCode span.vs { color: #a5d6ff !important; }
+    code.sourceCode span.wa { color: #ffa657 !important; font-weight: bold; font-style: italic; }
+  }
+
+  blockquote {
+    border-left: 4px solid var(--accent);
+    margin: 1.2rem 0;
+    padding: 0.6rem 1.2rem;
+    background-color: #ebf8ff;
+    color: #2d3748;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .mermaid {
+    text-align: center;
+    margin: 1.8rem 0;
+    background: #ffffff;
+    padding: 1rem;
+    border: 1px solid #edf2f7;
+    border-radius: 8px;
+  }
+
+  .mermaid-error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.85rem;
+    text-align: left;
+  }
+
+  figure {
+    text-align: center;
+    margin: 1.8rem auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  figcaption {
+    font-size: 0.88rem;
+    color: #4a5568;
+    margin-top: 0.6rem;
+    font-style: italic;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  div[align="center"] {
+    text-align: center;
+    margin: 1.8rem auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  div[align="center"] p {
+    margin: 0.5rem 0;
+  }
+
+  div[align="center"] p em {
+    font-size: 0.88rem;
+    color: #4a5568;
+  }
+
+  img {
+    max-width: 85%;
+    max-height: 500px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 1.2rem auto;
+  }
+
+  /* Styling for dark inverted diagrams in HTML view */
+  img[src*="/inverted/"], img[src*="_inverted."] {
+    background-color: #0b0f19;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #1f2937;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    box-sizing: border-box;
+  }
+
+  @media print {
+    @page {
+      margin: 0.5in;
+    }
+    body {
+      max-width: 100%;
+      padding: 0;
+      font-size: 10pt;
+    }
+    p {
+      orphans: 3;
+      widows: 3;
+    }
+    .page-break {
+      break-after: page;
+      page-break-after: always;
+    }
+    h1, h2, h3, h4 {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    table {
+      font-size: 7.8pt;
+      break-inside: auto;
+      page-break-inside: auto;
+      max-width: 100%;
+    }
+    thead {
+      display: table-header-group;
+    }
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    th, td {
+      padding: 5px 7px;
+    }
+    pre, blockquote, .mermaid, div[align="center"], figure {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    figure {
+      margin: 1.2rem auto;
+    }
+    figcaption {
+      font-size: 8.5pt;
+      color: #4a5568;
+      margin-top: 0.4rem;
+    }
+    img {
+      max-width: 85% !important;
+      max-height: 480px !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      display: block;
+      margin: 1rem auto;
+    }
+    img[src*="/inverted/"], img[src*="_inverted."] {
+      background-color: transparent !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    /* Light-Mode High-Contrast Syntax Tokens (@media print / PDF) */
+    div.sourceCode, pre:not(.mermaid) {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 6px;
+      padding: 0.75rem 1rem !important;
+      margin: 1rem 0 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    div.sourceCode pre {
+      background-color: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    pre:not(.mermaid) code, pre.sourceCode code.sourceCode, code.sourceCode > span {
+      color: #0f172a !important;
+      background-color: transparent !important;
+      white-space: pre-wrap !important;
+    }
+    pre > code.sourceCode > span {
+      text-indent: 0 !important;
+      padding-left: 0 !important;
+    }
+    code.sourceCode span.al { color: #dc2626 !important; font-weight: bold; }
+    code.sourceCode span.an { color: #0369a1 !important; font-weight: bold; font-style: italic; }
+    code.sourceCode span.at { color: #7e22ce !important; }
+    code.sourceCode span.bn { color: #b45309 !important; }
+    code.sourceCode span.bu { color: #0369a1 !important; }
+    code.sourceCode span.cf { color: #1d4ed8 !important; font-weight: bold; }
+    code.sourceCode span.ch { color: #15803d !important; }
+    code.sourceCode span.cn { color: #b45309 !important; }
+    code.sourceCode span.co { color: #475569 !important; font-style: italic; }
+    code.sourceCode span.cv { color: #475569 !important; font-weight: bold; font-style: italic; }
+    code.sourceCode span.do { color: #475569 !important; font-style: italic; }
+    code.sourceCode span.dt { color: #9a3412 !important; }
+    code.sourceCode span.dv { color: #b45309 !important; }
+    code.sourceCode span.er { color: #dc2626 !important; font-weight: bold; }
+    code.sourceCode span.ex { color: #6d28d9 !important; }
+    code.sourceCode span.fl { color: #b45309 !important; }
+    code.sourceCode span.fu { color: #6d28d9 !important; }
+    code.sourceCode span.im { color: #be123c !important; font-weight: bold; }
+    code.sourceCode span.in { color: #475569 !important; font-weight: bold; font-style: italic; }
+    code.sourceCode span.kw { color: #1d4ed8 !important; font-weight: bold; }
+    code.sourceCode span.op { color: #334155 !important; }
+    code.sourceCode span.ot { color: #0f172a !important; }
+    code.sourceCode span.pp { color: #be123c !important; }
+    code.sourceCode span.sc { color: #15803d !important; }
+    code.sourceCode span.ss { color: #15803d !important; }
+    code.sourceCode span.st { color: #15803d !important; }
+    code.sourceCode span.va { color: #0f172a !important; }
+    code.sourceCode span.vs { color: #15803d !important; }
+    code.sourceCode span.wa { color: #b45309 !important; font-weight: bold; font-style: italic; }
+  }
+</style>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    }
+  };
+</script>
+<script type="module">
+  window.addEventListener("DOMContentLoaded", async () => {
+    const pres = Array.from(document.querySelectorAll("pre.mermaid"));
+    if (pres.length === 0) return;
+    try {
+      const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs");
+      mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+      for (let i = 0; i < pres.length; i++) {
+        const el = pres[i];
+        const code = el.querySelector("code");
+        const text = code ? code.textContent : el.textContent;
+        const div = document.createElement("div");
+        div.className = "mermaid";
+        try {
+          // Deterministic unique IDs prevent Date.now() collisions under Chrome --virtual-time-budget
+          const { svg } = await mermaid.render(`mermaid-diagram-${i}`, text);
+          div.innerHTML = svg;
+        } catch (renderErr) {
+          div.innerHTML = `<div class="mermaid-error">Mermaid render error (diagram ${i}): ${String(renderErr)}</div>`;
+        }
+        el.replaceWith(div);
+      }
+    } catch (err) {
+      console.warn("Mermaid initialization error:", err);
+    }
+  });
+</script>
