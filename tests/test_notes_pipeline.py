@@ -23,6 +23,7 @@ def _load_notes_mod(name: str, filename: str):
 
 build_notes_pipeline, _notes_utils = _load_notes_mod("build_notes_pipeline", "build_notes_pipeline.py")
 extract_outline, _ = _load_notes_mod("extract_outline", "extract_outline.py")
+size_figures, _ = _load_notes_mod("size_figures", "size_figures.py")
 DOMRenderValidator = _notes_utils.DOMRenderValidator
 
 
@@ -96,3 +97,85 @@ def test_verify_assets_detects_missing_local_image(tmp_path):
     html = '<img src="assets/missing.png" alt="x"><img src="https://example.com/a.png">'
     missing = DOMRenderValidator.verify_assets(html, str(tmp_path))
     assert missing == ["assets/missing.png"]
+
+
+def test_size_figures_density_manifest_fences_and_contact_sheet(tmp_path):
+    from PIL import Image, ImageDraw
+
+    fig_dir = tmp_path / "assets" / "figures" / "original"
+    fig_dir.mkdir(parents=True)
+
+    wide_path = fig_dir / "p010_wide_orig.png"
+    wide = Image.new("RGB", (800, 200), "white")
+    draw_w = ImageDraw.Draw(wide)
+    draw_w.rectangle([40, 40, 760, 160], outline="black", width=3)
+    wide.save(str(wide_path))
+
+    tall_path = fig_dir / "p278_tall_orig.png"
+    tall = Image.new("RGB", (600, 820), "white")
+    draw_t = ImageDraw.Draw(tall)
+    for y in range(40, 780, 40):
+        draw_t.rectangle([40, y, 560, y + 25], outline="black", width=2)
+    tall.save(str(tall_path))
+
+    md = (
+        "# Sizing Test\n\n"
+        "![Wide](assets/figures/original/p010_wide_orig.png)\n\n"
+        "![Tall](assets/figures/original/p278_tall_orig.png){width=60%}\n\n"
+        "```markdown\n"
+        "![Inside Fence](assets/figures/original/p010_wide_orig.png)\n"
+        "```\n"
+    )
+
+    # Without force, only missing width gets populated; fenced image stays untouched
+    new_md, rows = size_figures.plan_figures(md, str(tmp_path), force=False)
+    assert len(rows) == 2
+    assert rows[0]["applied"] is True and rows[1]["applied"] is False
+    assert rows[1]["current"] == 60.0
+    assert rows[1]["width"] < rows[0]["width"]
+    assert "{width=60%}" in new_md
+    assert rows[0]["path"] == str(wide_path)
+    assert "![Inside Fence](assets/figures/original/p010_wide_orig.png)\n```" in new_md
+
+    # Manifest override applies even without force, and contact sheet finds subdir files
+    manifest = {"p278_*": {"width": 35}}
+    new_md2, rows2 = size_figures.plan_figures(md, str(tmp_path), manifest=manifest, force=False)
+    assert "{width=35%}" in new_md2
+    assert rows2[1]["source"] == "manifest"
+
+    sheet_path = tmp_path / "sheet.png"
+    size_figures._write_contact_sheet(rows2, str(sheet_path), str(tmp_path))
+    assert sheet_path.exists()
+    sheet_im = Image.open(str(sheet_path))
+    # Verify pixels were actually pasted (not an all-white blank sheet)
+    assert sheet_im.getextrema() != ((255, 255), (255, 255), (255, 255))
+
+
+@pytest.mark.skipif(not shutil.which("pandoc"), reason="pandoc not installed")
+def test_build_pipeline_size_figures_and_manifest(tmp_path):
+    from PIL import Image
+
+    fig_dir = tmp_path / "assets" / "figures" / "original"
+    fig_dir.mkdir(parents=True)
+    Image.new("RGB", (600, 300), "white").save(str(fig_dir / "p020_fig_orig.png"))
+
+    md_path = tmp_path / "NOTES.md"
+    raw = "# Notes\n\n![Demo](assets/figures/original/p020_fig_orig.png)\n"
+    md_path.write_text(raw, encoding="utf-8")
+
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text('{"p020_*": {"width": 68}}', encoding="utf-8")
+
+    rc = build_notes_pipeline.compile_notes(
+        input_md=str(md_path),
+        doc_title="Sized Test",
+        skip_pdf=True,
+        skip_dom=True,
+        in_place=False,
+        size_figures=True,
+        figure_manifest=str(manifest_path),
+    )
+    assert rc == 0
+    assert md_path.read_text(encoding="utf-8") == raw
+    html = (tmp_path / "NOTES.html").read_text(encoding="utf-8")
+    assert "width:68" in html or 'width="68%' in html or "width: 68" in html

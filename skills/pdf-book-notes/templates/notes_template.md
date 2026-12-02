@@ -24,6 +24,9 @@ flowchart TD
     B --> C["Output / Steady-State Result"]
 ```
 
+<!-- Per-figure width is required; generate/tune it with scripts/size_figures.py -->
+![Figure X-Y: Caption](assets/figures/original/pXXX_fig_x_y_slug_orig.png){width=65%}
+
 ### [X].1.2 [Mathematical Formulation & Complete Derivation]
 
 1. **Governing Principles & Initial Conditions**:

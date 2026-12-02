@@ -7,7 +7,7 @@ Canonical checklist for every generated study guide, covering mathematical rigor
 - [2. Parameter Tables with Units](#2-parameter-tables-with-units)
 - [3. Syllabus & Topic Alignment](#3-syllabus--topic-alignment)
 - [4. Solved Numerical Problem Suite](#4-solved-numerical-problem-suite)
-- [5. High-Resolution S/A-Tier Diagrams](#5-high-resolution-sa-tier-diagrams)
+- [5. High-Resolution S/A-Tier Diagrams & Per-Figure Sizing](#5-high-resolution-sa-tier-diagrams--per-figure-sizing)
 - [6. AST-Safe Markdown Insertion](#6-ast-safe-markdown-insertion)
 - [7. Dual Light/Dark Media Pipeline](#7-dual-lightdark-media-pipeline)
 - [8. Interactive Mermaid v10+ Diagrams](#8-interactive-mermaid-v10-diagrams)
@@ -34,8 +34,12 @@ Canonical checklist for every generated study guide, covering mathematical rigor
 ### 4. Solved Numerical Problem Suite
 - Structure every worked problem as: **Problem Statement** $\to$ **Given Parameters** $\to$ **Complete Symbolic Formula** $\to$ **Step-by-Step Substitution** $\to$ **Final Value with Units** $\to$ **Physical / Engineering Interpretation**.
 
-### 5. High-Resolution S/A-Tier Diagrams
+### 5. High-Resolution S/A-Tier Diagrams & Per-Figure Sizing
 - Prioritize **S-Tier** (core derivations, geometry, state transitions) and **A-Tier** (system architectures, quantitative plots) figures at $300+\text{ DPI}$ with complete labels and captions.
+- **Size every included figure individually** with `scripts/size_figures.py`; do not rely on one global `max-height`. Persist the result as `![caption](path){width=NN%}` in the Markdown.
+- **Height budget**: mean figure height $\approx 2.2\text{ in}$, tallest $\le 3.5\text{ in}$ (Letter, 0.5 in margins). Figures over $\approx 4\text{ in}$ read as page-filling graphics and make the PDF jarring to scroll.
+- **Density-aware**: dense label-heavy or near-square figures get a tighter height cap; simple wide diagrams can run 75–83% width because they cost little vertical space. Screenshots/dashboards need extra width (use a manifest override if the heuristic under-sizes them).
+- **Never upscale**: cap each width at the image's native resolution. The template must not set `width: auto` on `img` (that overrides the per-image attribute); keep `height: auto`, `max-width: 85%`, and a safety `max-height`. On screen, cap at `min(85%, 600px)`.
 
 ### 6. AST-Safe Markdown Insertion
 - Never insert `<div...><img...>` or `![...]` inside fenced code blocks (` ``` `) or display math (`$$...$$`, `\begin{...}...\end{...}`). Insert strictly at top-level paragraph boundaries.

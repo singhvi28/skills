@@ -32,6 +32,12 @@ from utils import (
     find_chrome_binary,
 )
 
+try:
+    from size_figures import load_manifest, plan_figures
+except ImportError:  # pragma: no cover - Pillow/numpy missing
+    load_manifest = None  # type: ignore[assignment]
+    plan_figures = None  # type: ignore[assignment]
+
 DEFAULT_MATHJAX_URL = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
 DEFAULT_MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"
 
@@ -87,6 +93,9 @@ def compile_notes(
     mathjax_url: str = DEFAULT_MATHJAX_URL,
     mermaid_url: str = DEFAULT_MERMAID_URL,
     dump_formulas: str = "",
+    size_figures: bool = False,
+    resize_figures: bool = False,
+    figure_manifest: str = "",
 ) -> int:
     input_path = os.path.abspath(input_md)
     if not os.path.exists(input_path):
@@ -140,10 +149,39 @@ def compile_notes(
         total_repairs += list_fixes
         print(f"[✓] Formatted {list_fixes} list items with blank-line spacing ({'written' if in_place else 'in-memory'}).")
 
-    if in_place and total_repairs > 0:
+    # Step 0D: Optional per-figure custom sizing (aspect ratio + visual density)
+    sizing_changes = 0
+    if resize_figures:
+        size_figures = True
+    if size_figures:
+        if plan_figures is None or load_manifest is None:
+            print("❌ Error: --size-figures requires Pillow and numpy.", file=sys.stderr)
+            return 1
+        try:
+            manifest = load_manifest(figure_manifest) if figure_manifest else {}
+        except Exception as exc:
+            print(f"❌ Error: could not read figure manifest: {exc}", file=sys.stderr)
+            return 1
+        md_content, size_rows = plan_figures(
+            md_content,
+            os.path.dirname(input_path),
+            manifest=manifest,
+            force=resize_figures,
+        )
+        if size_rows:
+            sizing_changes = sum(1 for row in size_rows if row["applied"])
+            tallest = max(float(row["height_in"]) for row in size_rows)
+            print(
+                f"[✓] Sized {len(size_rows)} figures ({sizing_changes} updated) | "
+                f"tallest {tallest:.2f} in ({'in-memory' if not in_place else 'written'})."
+            )
+        else:
+            print("[i] No local figure references found to size.")
+
+    if in_place and (total_repairs > 0 or sizing_changes > 0):
         with open(input_path, "w", encoding="utf-8") as f:
             f.write(md_content)
-        print(f"[✓] Persisted {total_repairs} repair(s) to {input_path}")
+        print(f"[✓] Persisted {total_repairs} repair(s) and {sizing_changes} figure size(s) to {input_path}")
 
     # Optional: dump extracted formulas
     if dump_formulas:
@@ -300,6 +338,21 @@ def main():
     parser.add_argument("--mathjax-url", default=DEFAULT_MATHJAX_URL, help="Custom MathJax script URL")
     parser.add_argument("--mermaid-url", default=DEFAULT_MERMAID_URL, help="Custom Mermaid ESM URL")
     parser.add_argument("--dump-formulas", default="", help="Optional path to export extracted $$ equations table")
+    parser.add_argument(
+        "--size-figures",
+        action="store_true",
+        help="Assign per-figure widths (aspect ratio + visual density) to figures that lack one",
+    )
+    parser.add_argument(
+        "--resize-figures",
+        action="store_true",
+        help="Recompute every figure width, overwriting existing width attributes",
+    )
+    parser.add_argument(
+        "--figure-manifest",
+        default="",
+        help="JSON overrides for figure widths/heights (implies per-figure sizing)",
+    )
 
     args = parser.parse_args()
     sys.exit(
@@ -317,6 +370,9 @@ def main():
             mathjax_url=args.mathjax_url,
             mermaid_url=args.mermaid_url,
             dump_formulas=args.dump_formulas,
+            size_figures=args.size_figures or bool(args.figure_manifest),
+            resize_figures=args.resize_figures,
+            figure_manifest=args.figure_manifest,
         )
     )
 

@@ -58,14 +58,20 @@ python3 skills/extract-textbook-diagrams/scripts/extract_textbook.py \
   -i scan.pdf -o assets/figures --crop "42:0.1,0.15,0.9,0.55" --dual-mode
 ```
 
-### 3. Compile Notes to HTML & Print PDF
+### 3. Size Figures Individually & Compile Notes to HTML & Print PDF
 ```bash
+# Inspect aspect/density-based widths & optionally render a visual contact sheet
+python3 skills/pdf-book-notes/scripts/size_figures.py -i NOTES.md --contact-sheet figures.png
+python3 skills/pdf-book-notes/scripts/size_figures.py -i NOTES.md --write
+
+# Compile HTML & PDF (or size in-memory during build)
 python3 skills/pdf-book-notes/scripts/build_notes_pipeline.py \
-  -i NOTES.md --title "Course Name — Master Study Guide"
+  -i NOTES.md --title "Course Name — Master Study Guide" --size-figures
 ```
 
 Useful flags:
-- `--in-place` / `--fix` — persist auto-repairs back to `NOTES.md`
+- `--in-place` / `--fix` — persist auto-repairs and figure widths back to `NOTES.md`
+- `--size-figures` / `--resize-figures` / `--figure-manifest FILE` — apply per-figure `{width=NN%}` sizing
 - `--skip-pdf` / `--skip-dom` — faster HTML-only or offline iteration
 - `--toc` — include Pandoc Table of Contents
 - `--dump-formulas formulas.md` — extract display equations into a Markdown matrix
