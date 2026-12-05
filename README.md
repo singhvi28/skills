@@ -10,6 +10,7 @@ A two-skill Agent Skill suite and standalone CLI pipeline for turning dense text
 | :--- | :--- | :--- |
 | **`pdf-book-notes`** | [`skills/pdf-book-notes/`](skills/pdf-book-notes/SKILL.md) | 6-phase study guide workflow, outline extractor, self-healing LaTeX/Mermaid/list validators, single-pass Pandoc + Chrome PDF compiler, and Headless DOM auditor |
 | **`extract-textbook-diagrams`** | [`skills/extract-textbook-diagrams/`](skills/extract-textbook-diagrams/SKILL.md) | High-DPI figure extraction for vector, raster, scanned/OCR PDFs & EPUBs, dual-mode (`original/` + `inverted/`) export, perceptual logo deduplication, and `0.1`-gridded contact sheets |
+| **`interview-notes`** | [`skills/interview-notes/`](skills/interview-notes/SKILL.md) | Grounded 3-file interview-prep generator (`NOTES.md` architecture reference, `NOTES1.md` systems concepts deep-dive, `NOTES2.md` adversarial Q&A + scaling math + observability) with sync-update mode and section blueprints |
 
 ### Key Engineering Highlights
 - **Self-Healing Validators**: Repairs Python non-raw string control bytes (`0x0C` `\frac`, `0x07` `\approx`, `\t` `\text`/`\times`, `\r` `\right`), normalizes `\(...\)` / `\[...\]`, fixes Mermaid v10 syntax hazards, and prevents Pandoc from collapsing tight lists.
@@ -80,11 +81,11 @@ Useful flags:
 
 ## 🤖 Installing as Agent Skills
 
-Copy or symlink both folders under `skills/` into your agent's skills directory (e.g. `~/.agents/skills/`, `~/.claude/skills/`, or `~/.gemini/config/skills/`):
+Copy or symlink the skill folders under `skills/` into your agent's skills directory (e.g. `~/.agents/skills/`, `~/.claude/skills/`, or `~/.gemini/config/skills/`):
 
 ```bash
 mkdir -p ~/.agents/skills
-cp -r skills/pdf-book-notes skills/extract-textbook-diagrams ~/.agents/skills/
+cp -r skills/pdf-book-notes skills/extract-textbook-diagrams skills/interview-notes ~/.agents/skills/
 ```
 
 ---
