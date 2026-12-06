@@ -179,3 +179,24 @@ def test_build_pipeline_size_figures_and_manifest(tmp_path):
     assert md_path.read_text(encoding="utf-8") == raw
     html = (tmp_path / "NOTES.html").read_text(encoding="utf-8")
     assert "width:68" in html or 'width="68%' in html or "width: 68" in html
+
+
+@pytest.mark.skipif(not shutil.which("pandoc"), reason="pandoc not installed")
+def test_build_pipeline_wraps_tables_and_resets_pandoc_block_table(tmp_path):
+    md_path = tmp_path / "NOTES.md"
+    md_path.write_text(
+        "# Metrics\n\n| Metric | Formula |\n| :--- | :--- |\n| $R^2$ | $1 - \\dfrac{SS_{\\text{res}}}{SS_{\\text{tot}}}$ |\n",
+        encoding="utf-8",
+    )
+    rc = build_notes_pipeline.compile_notes(
+        input_md=str(md_path),
+        doc_title="Table Scroll Test",
+        skip_pdf=True,
+        skip_dom=True,
+    )
+    assert rc == 0
+    html = (tmp_path / "NOTES.html").read_text(encoding="utf-8")
+    assert "display: table;" in html
+    assert "overflow: visible;" in html
+    assert '<div class="table-wrap"><table' in html
+    assert "</table></div>" in html

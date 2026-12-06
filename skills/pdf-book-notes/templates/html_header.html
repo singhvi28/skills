@@ -36,12 +36,33 @@
   p { margin: 0.9rem 0; }
 
   table {
+    display: table;
+    overflow: visible;
     width: 100%;
     border-collapse: collapse;
     margin: 1.6rem 0;
     font-size: 0.90rem;
     box-shadow: 0 1px 3px rgba(0,0,0,0.06);
     border-radius: 6px;
+  }
+
+  tbody {
+    margin-top: 0;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    margin: 1.6rem 0;
+  }
+
+  .table-wrap > table {
+    margin: 0;
+  }
+
+  td mjx-container, th mjx-container {
+    overflow: visible;
   }
 
   th, td {
@@ -258,7 +279,14 @@
       break-after: avoid;
       page-break-after: avoid;
     }
+    .table-wrap {
+      overflow: visible;
+      break-inside: auto;
+      page-break-inside: auto;
+    }
     table {
+      display: table;
+      overflow: visible;
       font-size: 7.8pt;
       break-inside: auto;
       page-break-inside: auto;

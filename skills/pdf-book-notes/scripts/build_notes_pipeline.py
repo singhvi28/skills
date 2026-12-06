@@ -79,6 +79,16 @@ def _swap_figure_paths(html_text: str, base_dir: str, target_mode: str) -> str:
     return re.sub(pattern, repl_orig, html_text)
 
 
+def _wrap_tables(html_text: str) -> str:
+    """Wrap Pandoc <table> elements in <div class='table-wrap'> for horizontal-only scroll."""
+    return re.sub(
+        r'(<table\b[^>]*>.*?</table>)',
+        r'<div class="table-wrap">\1</div>',
+        html_text,
+        flags=re.DOTALL,
+    )
+
+
 def compile_notes(
     input_md: str,
     output_html: str = "",
@@ -241,7 +251,7 @@ def compile_notes(
 
         print("[+] Compiling Markdown to base HTML5 via single Pandoc pass...")
         res = subprocess.run(cmd_pandoc, check=True, capture_output=True, text=True)
-        base_html = res.stdout
+        base_html = _wrap_tables(res.stdout)
     finally:
         if tmp_md_path and os.path.exists(tmp_md_path):
             os.remove(tmp_md_path)
