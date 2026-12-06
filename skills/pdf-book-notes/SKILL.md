@@ -37,7 +37,7 @@ python3 <pdf-book-notes-dir>/scripts/extract_outline.py -i "textbook.pdf" -s "<t
 - **Anti-Shallow Policy**: Never write generic summaries. Capture every theorem, algorithm, model, and architectural trade-off at textbook depth.
 - **Complete Proofs**: State the scenario/assumptions and governing starting equations, show **every intermediate algebraic step**, box the final equation in `$$ ... $$`, and follow with a parameter table (with SI or domain units).
 - **Programmatic Authoring**: If assembling Markdown via Python, **always use raw multiline strings (`r"""..."""`)** so `\frac`, `\right`, `\approx`, and `\text` are never mangled into ASCII control bytes (`0x0C`, `\r`, `0x07`, `\t`).
-- **Math & Mermaid Hygiene**: Use `$...$` / `$$...$$` (never `\(...\)` or `\[...\]`), escape currency amounts as `\$100` (prevents MathJax delimiter inversion), never nest `$...$` inside `\text{...}`, and follow the Mermaid v10 rules in [10-Point Quality Standards](./references/quality_standards.md).
+- **Math & Mermaid Hygiene**: Use `$...$` / `$$...$$` (never `\(...\)` or `\[...\]`), escape currency amounts as `\$100` (prevents MathJax delimiter inversion), never nest `$...$` inside `\text{...}`, and follow the Mermaid v10 rules in [10-Point Quality Standards](./references/quality_standards.md): always use HTML `<sub>`/`<sup>` (never raw `_`/`^` like `SS_total` or `MS_error`), use `<br/>` line breaks in long node labels, and use `flowchart LR` (vertical leaf stack) instead of wide `flowchart TD` for decision trees with $\ge 5$ leaf nodes so text remains large and legible.
 
 ### Phase 3: Solved Numerical Problem Suite
 For every core model/unit, include worked problems in this exact order:

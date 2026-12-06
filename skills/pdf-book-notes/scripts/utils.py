@@ -378,7 +378,7 @@ class MermaidValidator:
         flags=re.MULTILINE,
     )
     _RAW_MATH_RE = re.compile(
-        r'(?<![A-Za-z0-9_])(?:[A-Za-zα-ωΑ-Ω])_(?:\{[^}]+\}|[A-Za-z0-9α-ωΑ-Ω]{1,4}\b)'
+        r'(?<![A-Za-z0-9_])(?:[A-Z]{1,3}|[a-zα-ωΑ-Ω]|df|se|sd|var|cov)_(?:\{[^}]+\}|[A-Za-z0-9α-ωΑ-Ω]{1,12})(?![A-Za-z0-9_])'
         r'|(?:[A-Za-z0-9α-ωΑ-Ω\]\)])\^(?:\{[^}]+\}|-?[A-Za-z0-9α-ωΑ-Ω]{1,3})'
     )
     _ALLOWED_HTML_TAGS = r'(?:br|sub|sup|b|i|em|strong|/sub|/sup|/b|/i|/em|/strong)'
@@ -504,7 +504,7 @@ class MermaidValidator:
                 part = re.sub(r'\^\{([^}]+)\}', lambda m: f"<sup>{m.group(1)}</sup>", part)
                 part = re.sub(r'([A-Za-z0-9α-ωΑ-Ω\]\)])\^(-?[A-Za-z0-9α-ωΑ-Ω]{1,3})(?![A-Za-z0-9_])', r'\1<sup>\2</sup>', part)
                 part = re.sub(
-                    r'(?:(?<![A-Za-z0-9_])([A-Za-zα-ωΑ-Ω])|([α-ωΑ-Ω]))_([A-Za-z0-9α-ωΑ-Ω]{1,4})\b',
+                    r'(?:(?<![A-Za-z0-9_])([A-Z]{1,3}|[a-zα-ωΑ-Ω]|df|se|sd|var|cov)|([α-ωΑ-Ω]))_([A-Za-z0-9α-ωΑ-Ω]{1,12})(?![A-Za-z0-9_])',
                     lambda m: f"{m.group(1) or m.group(2)}<sub>{m.group(3)}</sub>",
                     part,
                 )
@@ -665,7 +665,11 @@ class DOMRenderValidator:
         return collapsed
 
     @staticmethod
-    def verify_html(html_file_path: str, virtual_time_budget: int = 45000) -> Dict[str, Any]:
+    def verify_html(
+        html_file_path: str,
+        virtual_time_budget: int = 45000,
+        expected_mermaid: Optional[int] = None,
+    ) -> Dict[str, Any]:
         """Runs Headless Chrome and checks for MathJax, Mermaid, missing assets, and collapsed lists."""
         results: Dict[str, Any] = {
             "mathjax_rendered": 0,
@@ -748,6 +752,11 @@ class DOMRenderValidator:
                 )
             if blank_mermaid > 0:
                 results["error_details"].append(f"Found {blank_mermaid} unrendered/blank .mermaid containers in DOM.")
+            if expected_mermaid is not None and results["mermaid_rendered"] < expected_mermaid:
+                results["error_details"].append(
+                    f"Expected {expected_mermaid} Mermaid diagram(s) from Markdown, but only {results['mermaid_rendered']} rendered in DOM "
+                    "(check for missing blank lines after '---' horizontal rules or broken pipe tables swallowing code fences)."
+                )
             if dup_svg_ids > 0:
                 results["error_details"].append(f"Found {dup_svg_ids} duplicate Mermaid SVG IDs (causes PDF stacking). Use sequential mermaid.render().")
             if collapsed_list_samples:
@@ -853,6 +862,13 @@ class MarkdownListFormatter:
                     is_quote = line.startswith('>')
                     line_to_check = re.sub(r'^>\s*', '', line) if is_quote else line
                     is_hr = bool(re.match(r'^\s*([-*_])(?:\s*\1){2,}\s*$', line_to_check))
+                    is_heading = bool(re.match(r'^\s*#{1,6}\s+', line_to_check))
+
+                    if is_heading and final_lines:
+                        prev_hr = bool(re.match(r'^\s*---\s*$', final_lines[-1]))
+                        if prev_hr:
+                            final_lines.append('')
+                            total_fixes += 1
 
                     match_num = re.match(r'^(\s*)(\d+[\.\)])\s+(.*)', line_to_check)
                     match_bullet = (not is_hr) and re.match(r'^(\s*)([\-\*\+])\s+(.*)', line_to_check)

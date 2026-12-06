@@ -305,7 +305,8 @@ def compile_notes(
     # Step 4: Headless DOM + Asset Verification
     if not skip_dom:
         print("[+] Running Headless Chromium DOM & asset verification...")
-        dom_res = DOMRenderValidator.verify_html(output_html)
+        expected_mermaid = len(re.findall(r'^```mermaid\b', md_content, flags=re.MULTILINE))
+        dom_res = DOMRenderValidator.verify_html(output_html, expected_mermaid=expected_mermaid)
         print(f"   • MathJax: {dom_res['mathjax_rendered']} formulas rendered | {dom_res['mathjax_errors']} errors")
         print(f"   • Mermaid: {dom_res['mermaid_rendered']} diagrams rendered | {dom_res['mermaid_errors']} errors")
         print(f"   • Lists: {dom_res['collapsed_lists']} collapsed inline list paragraph(s)")

@@ -125,3 +125,31 @@ def test_markdown_safety_helper_and_formula_sheet_helper():
     assert ok
     assert "Repositioned after enclosing code_fence" in msg
     assert updated.index('<img src="fig.png"/>') > updated.index("```\n\n")
+
+
+def test_mermaid_validator_repairs_multiletter_subscripts_and_preserves_snake_case():
+    md = (
+        "```mermaid\n"
+        "flowchart TD\n"
+        "    A[\"Total (SS_total) and `my_code_var`\"] -->|\"Divide by MS_error\"| B[\"F_AB = MS_A / MS_error (df_within)\"]\n"
+        "    C[\"Keep snake_case_id intact\"]\n"
+        "```\n"
+    )
+    warnings = MermaidValidator.validate(md)
+    assert len(warnings) >= 3
+    repaired, fixes = MermaidValidator.repair_diagrams(md)
+    assert fixes >= 3
+    assert "SS<sub>total</sub>" in repaired
+    assert "MS<sub>error</sub>" in repaired
+    assert "F<sub>AB</sub>" in repaired
+    assert "MS<sub>A</sub>" in repaired
+    assert "df<sub>within</sub>" in repaired
+    assert "`my_code_var`" in repaired
+    assert "snake_case_id" in repaired
+
+
+def test_markdown_list_formatter_adds_blank_line_between_hr_and_heading():
+    md = "Paragraph.\n\n---\n# UNIT 4\n"
+    formatted, fixes = MarkdownListFormatter.format_lists(md)
+    assert fixes == 1
+    assert formatted == "Paragraph.\n\n---\n\n# UNIT 4\n"
